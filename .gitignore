@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Secrets / local config
+.env
+
+# Derived caches and artifacts
+.cache/
+*.pkl
+models/
+vault/
+consolidation_results.json
+curriculum.json
+*.progress
+
+# Eval outputs (generated; keep your frozen evalsets under version control
+# deliberately if you want them tracked)
+evalset*.json
+baseline*.json
+retrieval_*.jsonl
+causal_scan.jsonl
+causal_proposals.jsonl
+consolidate_report.jsonl
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

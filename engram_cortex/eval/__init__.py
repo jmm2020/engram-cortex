@@ -1,0 +1,1 @@
+"""Eval harness and learning-loop tools (mine -> verify -> marker-scoped apply)."""
