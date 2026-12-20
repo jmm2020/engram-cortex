@@ -155,6 +155,26 @@ All learning writes are **marker-scoped** (`edu_job`, `edu_phase`) and
 reversible (`--revert`); everything is dry-run unless `--apply` is given.
 Set `ENGRAM_PROTECTED_URI` to guard a production instance against applies.
 
+### Domain-tuning the embedder for precise recall
+
+Hybrid recall gets the gold into the pool, but a generic embedder often ranks near-duplicate
+noise above it. Fine-tuning the embedder on `(query, gold, hard-negative)` triples teaches
+discrimination — in our case study this lifted **single-hop recall@10 from ~37 to ~73** on a
+held-out eval, with no regression on chain recall (the biggest precision gain we found after
+rerankers, Hebbian plasticity, and model-native embeddings all failed).
+
+```bash
+# LoRA fine-tune on your own triples (bring your own data; none ships here):
+python examples/fine_tune_embedder.py --base Qwen/Qwen3-Embedding-0.6B \
+    --triples triples.jsonl --out ft-model
+# Serve the adapter DYNAMICALLY (do NOT bake into GGUF — the tiny delta is lost to quantization):
+python examples/embed_server.py --model ft-model --port 8082 --device cpu
+```
+
+See **[docs/EMBEDDER_FINE_TUNING.md](docs/EMBEDDER_FINE_TUNING.md)** for the full recipe and the
+pitfalls (dynamic-vs-baked serving, last-token pooling, the query prompt, hard negatives,
+pipeline validation).
+
 Also included:
 
 - `engram_cortex/awareness/` — retrieval awareness layer: registry digest +
