@@ -175,6 +175,17 @@ See **[docs/EMBEDDER_FINE_TUNING.md](docs/EMBEDDER_FINE_TUNING.md)** for the ful
 pitfalls (dynamic-vs-baked serving, last-token pooling, the query prompt, hard negatives,
 pipeline validation).
 
+### Memory hygiene and model serving
+
+- **[docs/MEMORY_HYGIENE.md](docs/MEMORY_HYGIENE.md)** — capture signal at the source
+  (engrams at decision time) rather than raw-store-then-summarize; classify signal vs
+  telemetry and prune the latter; associative priming's validated
+  grounding/anti-confabulation niche (not exact-fact delivery); measure assumptions.
+- **[docs/MODEL_SERVING.md](docs/MODEL_SERVING.md)** — serve multiple local models behind
+  one canonical port with a generic client name; the per-model chat-template **kwarg
+  contract matrix** (reasoning control differs by family and a swap changes the contract);
+  context sizing; safe mode swaps; measure upgrades with a fixed quality battery.
+
 Also included:
 
 - `engram_cortex/awareness/` — retrieval awareness layer: registry digest +
@@ -225,6 +236,9 @@ engram_cortex/
   cli.py                engram-query CLI
 examples/               synthetic demo corpus seed + recall demo
 docs/ARCHITECTURE.md    design document
+docs/EMBEDDER_FINE_TUNING.md  embedder LoRA recipe + serving pitfalls
+docs/MEMORY_HYGIENE.md  capture/classify/prime discipline
+docs/MODEL_SERVING.md   multi-model serving + kwarg contracts
 ```
 
 ## License
