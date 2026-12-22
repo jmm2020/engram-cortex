@@ -299,6 +299,15 @@ docs/USAGE_LIFECYCLE.md opportunity-relative recall-rate pruning
 docs/BOUNDARY_PRIMING.md state-conditioned priming (APPLY WHEN)
 ```
 
+## MCP server listing
+
+engram-cortex is listed on [Glama](https://glama.ai/mcp/servers/jmm2020/engram-cortex):
+
+[![engram-cortex MCP server](https://glama.ai/mcp/servers/jmm2020/engram-cortex/badges/score.svg)](https://glama.ai/mcp/servers/jmm2020/engram-cortex)
+
+Browse the server's tools and check its quality score, or test it online with
+[MCP Inspector](https://glama.ai/mcp/inspector) before installing.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright 2026 John / engram-cortex contributors.
