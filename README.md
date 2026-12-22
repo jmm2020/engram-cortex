@@ -301,6 +301,8 @@ docs/BOUNDARY_PRIMING.md state-conditioned priming (APPLY WHEN)
 
 ## MCP server listing
 
+mcp-name: io.github.jmm2020/engram-cortex
+
 engram-cortex is listed on [Glama](https://glama.ai/mcp/servers/jmm2020/engram-cortex):
 
 [![engram-cortex MCP server](https://glama.ai/mcp/servers/jmm2020/engram-cortex/badges/score.svg)](https://glama.ai/mcp/servers/jmm2020/engram-cortex)
