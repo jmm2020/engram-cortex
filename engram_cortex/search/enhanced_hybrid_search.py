@@ -727,7 +727,6 @@ class EnhancedHybridSearchEngine:
         Returns the augmented result list (original results + injected).
         """
         engine = self._get_domain_engine(domain)
-        id_field = self.DOMAIN_CONFIGS[domain]["id_field"]
         try:
             bm25_results = engine._bm25_search(query, domain, cfg.bm25_entry_topn)
         except Exception as e:  # noqa: BLE001
@@ -1287,7 +1286,6 @@ Output JSON only: {{"ratings": [score1, score2, ...]}}"""
         nodes and returns a catalog sorted by shelf code.
         """
         engine = self._get_domain_engine(domain)
-        id_field = self.DOMAIN_CONFIGS[domain]["id_field"]
         node_label = self.DOMAIN_CONFIGS[domain]["node_label"]
         try:
             with engine.driver.session() as session:

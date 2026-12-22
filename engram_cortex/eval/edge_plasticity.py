@@ -18,7 +18,6 @@ import argparse
 import json
 import os
 import sys
-from pathlib import Path
 
 from neo4j import GraphDatabase
 
@@ -81,7 +80,8 @@ def main():
     a = ap.parse_args()
     protected = os.environ.get("ENGRAM_PROTECTED_URI", "")
     if protected and protected in a.uri and a.apply and not a.force:
-        print("REFUSED: apply against ENGRAM_PROTECTED_URI requires --force"); return 3
+        print("REFUSED: apply against ENGRAM_PROTECTED_URI requires --force")
+        return 3
     drv = GraphDatabase.driver(a.uri, auth=(os.environ.get("MEMGRAPH_USER", "memgraph"),
                                            os.environ.get("MEMGRAPH_PASSWORD", "memgraph")))
     with drv.session() as s:
@@ -90,7 +90,8 @@ def main():
                   "SET r.plastic_weight = r.plastic_weight_pre "
                   "REMOVE r.plastic_weight_pre, r.edu_job, r.edu_phase")
             n = s.run("MATCH ()-[r]->() WHERE r.edu_job='edge_plasticity' RETURN count(r) AS n").single()["n"]
-            print(f"reverted; remaining edge_plasticity-tagged: {n}"); return 0
+            print(f"reverted; remaining edge_plasticity-tagged: {n}")
+            return 0
     es = json.load(open(a.train))
     qs = [q for q in es["questions"] if q.get("gold_id") and q.get("query")]
     eng, cfg = get_engine(a.uri)
@@ -107,7 +108,8 @@ def main():
     print(f"train questions: {len(qs)} | gold reached via causal traversal: {n_reached} "
           f"| successful traversed edges: {len(success_edges)}")
     if not a.apply:
-        print("DRY RUN — nothing written. --apply to reinforce."); return 0
+        print("DRY RUN — nothing written. --apply to reinforce.")
+        return 0
     with drv.session() as s:
         # decay ALL causal edges (unused weaken), preserving originals once.
         # Memgraph has no scalar max()/min() — use CASE WHEN.

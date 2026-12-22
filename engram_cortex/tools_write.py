@@ -11,7 +11,6 @@ import re
 import sys
 import time
 from datetime import datetime
-from typing import Any
 
 import mcp.types as types
 

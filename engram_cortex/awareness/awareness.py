@@ -82,7 +82,7 @@ def registry_digest() -> str:
 def _rules() -> list[str]:
     path = os.environ.get("ENGRAM_AWARENESS_RULES", "")
     if path and Path(path).exists():
-        return [l.strip() for l in Path(path).read_text().splitlines() if l.strip()]
+        return [ln.strip() for ln in Path(path).read_text().splitlines() if ln.strip()]
     return DEFAULT_RULES
 
 

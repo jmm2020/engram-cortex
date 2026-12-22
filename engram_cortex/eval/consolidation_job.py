@@ -79,9 +79,9 @@ class ConsolidationJob:
         from datetime import datetime
         now_iso = datetime.now().isoformat()
 
-        query = f"""
+        query = """
         UNWIND $memory_ids AS memory_id
-        MATCH (n:Memory {{memory_id: memory_id}})
+        MATCH (n:Memory {memory_id: memory_id})
         SET n.usage_heat = coalesce(n.usage_heat, 0) + $increment,
             n.last_recall = $now,
             n.edu_job = $edu_job

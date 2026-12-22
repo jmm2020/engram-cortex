@@ -298,7 +298,7 @@ def main(argv=None) -> int:
         if not src.exists():
             print(f"missing scan file {src}", file=sys.stderr)
             return 1
-        eps = [json.loads(l) for l in src.read_text().splitlines() if l.strip()][:args.limit]
+        eps = [json.loads(ln) for ln in src.read_text().splitlines() if ln.strip()][:args.limit]
         out = Path(args.out or "causal_pilot.jsonl")
         out.parent.mkdir(parents=True, exist_ok=True)
         n_ep = n_edge = n_err = 0
@@ -346,7 +346,7 @@ def main(argv=None) -> int:
         return 0
 
     if args.apply:
-        cands = [json.loads(l) for l in Path(args.input).read_text().splitlines() if l.strip()]
+        cands = [json.loads(ln) for ln in Path(args.input).read_text().splitlines() if ln.strip()]
         drv = connect(args.uri)
         try:
             rep = apply_edges(drv, cands, dry=not args.apply)

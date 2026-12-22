@@ -18,7 +18,8 @@ IMPORTANT: this saves a LoRA ADAPTER (base referenced by name). Serve it DYNAMIC
 (see embed_server.py) — do NOT bake/merge it into GGUF for serving. The fine-tuning delta
 is tiny and quantization/baking rounds it away (see docs/EMBEDDER_FINE_TUNING.md).
 """
-import argparse, json
+import argparse
+import json
 import torch
 from sentence_transformers import SentenceTransformer, InputExample, losses
 from torch.utils.data import DataLoader
@@ -37,7 +38,7 @@ def main():
     ap.add_argument("--device", default="cuda")
     args = ap.parse_args()
 
-    triples = [json.loads(l) for l in open(args.triples) if l.strip()]
+    triples = [json.loads(ln) for ln in open(args.triples) if ln.strip()]
     examples = [InputExample(texts=[t["query"], t["positive"], t["negative"]]) for t in triples]
     print(f"triples: {len(examples)}", flush=True)
 

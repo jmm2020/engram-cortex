@@ -12,7 +12,8 @@ Usage:
 Endpoints: POST /v1/embeddings {"input": str | [str]}, GET /health, GET /v1/models.
 Pooling follows the model's own config (e.g. Qwen3-Embedding uses last-token, NOT mean).
 """
-import argparse, json
+import argparse
+import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import torch
 from sentence_transformers import SentenceTransformer
@@ -38,7 +39,8 @@ def main():
     class H(BaseHTTPRequestHandler):
         def do_POST(self):
             if self.path != "/v1/embeddings":
-                self.send_error(404); return
+                self.send_error(404)
+                return
             n = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(n))
             inp = body.get("input", "")
@@ -54,11 +56,16 @@ def main():
 
         def do_GET(self):
             if self.path == "/health":
-                self.send_response(200); self.end_headers(); self.wfile.write(b"ok")
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
             elif self.path == "/v1/models":
                 resp = json.dumps({"data": [{"id": "local-embedding"}]}).encode()
-                self.send_response(200); self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(resp))); self.end_headers(); self.wfile.write(resp)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
             else:
                 self.send_error(404)
 

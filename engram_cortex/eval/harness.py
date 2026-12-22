@@ -325,7 +325,7 @@ def build_questions(drv, n: int, rng: random.Random) -> dict:
     n_mh = int(n * 0.25)          # half direct, half 2-chain
     n_tp = int(n * 0.125)
     n_ab = n - n_sh - n_mh - n_tp
-    print(f"scanning corpus for document-frequency table ...", file=sys.stderr)
+    print("scanning corpus for document-frequency table ...", file=sys.stderr)
     df = fetch_df_table(drv)
     print(f"df table: {len(df)} distinct tokens", file=sys.stderr)
 

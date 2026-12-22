@@ -32,8 +32,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .common import connect, run_ro
-from .harness import (STOPWORDS, abstention_query, build_df, digest,
-                      mid_document, tokenize)
+from .harness import (abstention_query, build_df, digest)
 
 EXPERIENCE_TYPES = ("insight", "execution", "solution", "breakthrough",
                     "milestone", "session", "operational", "decision", "general")

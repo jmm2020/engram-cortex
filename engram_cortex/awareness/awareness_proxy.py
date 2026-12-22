@@ -13,11 +13,9 @@ Run: python -m engram_cortex.awareness.awareness_proxy [--port 8085] [--upstream
 import argparse
 import json
 import os
-import sys
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 from .awareness import build_context
 

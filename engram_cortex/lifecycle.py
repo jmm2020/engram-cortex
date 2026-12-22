@@ -28,7 +28,7 @@ Run:
 import argparse
 import json
 import os
-from typing import Any
+import re as _re
 
 from neo4j import GraphDatabase
 
@@ -41,7 +41,6 @@ def _driver():
 
 
 # --- Epistemic-tier backfill (conservative strong-marker heuristic) ---
-import re as _re
 _T5 = _re.compile(r"\b(untested|not yet tested|not been tested|unproven|only a hypothesis|purely a guess|no experiment run)\b", _re.I)
 _T1 = _re.compile(r"\b(reproduced across|replicated across|stable across|verified across|reproduced in \d+|replicated in \d+)\b", _re.I)
 _T2 = _re.compile(r"(\bA/B\b|blind[- ]judg|\bcontrolled ablation\b)", _re.I)
