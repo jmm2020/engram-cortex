@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Seed a small SYNTHETIC demo cortex into Memgraph.
 
-Loads ~45 fictional engrams about an imaginary open-source project ("Lumen",
-an agent observability toolkit), wires typed synapses (causal chains,
-SUPERSEDES, CONSOLIDATED_INTO spine, NEXT session chains, MENTIONS), embeds
-every engram via the embeddings server, auto-links SEMANTIC_SIMILARITY
-edges, and builds the BM25 index.
+Loads ~58 engrams: a fictional open-source project ("Lumen", an agent
+observability toolkit) plus a knowledge arc of pre-training techniques adapted
+from pretrain-index.org (CC0) that demonstrates epistemic-tier tagging (T1
+replicated results, T2 a single A/B, T5 an untested hypothesis). Wires typed
+synapses (causal chains, SUPERSEDES, CONSOLIDATED_INTO spine, NEXT session
+chains, MENTIONS), embeds every engram via the embeddings server, auto-links
+SEMANTIC_SIMILARITY edges, and builds the BM25 index.
 
 Nothing here is real data — it exists so you can exercise hybrid recall,
 the association channel, plasticity, and the eval harness end to end.
@@ -40,9 +42,9 @@ from engram_cortex.db import MEMORY_TYPE_LABELS, MemgraphDatabase  # noqa: E402
 E = []  # (id, memory_type, importance, content, tags, foresight, perspective)
 
 
-def add(mid, mt, imp, content, tags, foresight="", perspective=""):
+def add(mid, mt, imp, content, tags, foresight="", perspective="", tier=""):
     E.append(dict(id=mid, mt=mt, imp=imp, content=content, tags=tags,
-                  foresight=foresight, perspective=perspective))
+                  foresight=foresight, perspective=perspective, tier=tier))
 
 
 # Arc A — ingest pipeline OOM (failure -> root cause -> fix -> milestone)
@@ -351,6 +353,70 @@ add("ins1", "insight", 0.7,
     "wait for explicit queries. Tagging is cheap; recall timing is the payoff.",
     ["foresight", "patterns", "recall"])
 
+# Arc K — pre-training technique knowledge (CC0, adapted from pretrain-index.org;
+# original scientific credit to the cited authors). These showcase epistemic-tier
+# tagging: replicated controlled results are T1, our own single A/B is T2, and an
+# untested conjecture is T5 — so recall can tell measurement from lore from guess.
+add("pt1", "insight", 0.8,
+    "Continual pre-training without catastrophic forgetting: mix a small replay "
+    "buffer (~5% of the original pre-training data) with explicit learning-rate "
+    "re-warming and re-decaying. Matches from-scratch retraining across 405M-10B "
+    "scale at a fraction of the compute; a 2026 time-incremental study kept a "
+    "13-task macro-average within 0.01 of base across six open-weight models. "
+    "Adapted from pretrain-index (Ibrahim et al. 2024).",
+    ["pretraining", "continual", "replay", "embedder", "fine-tuning"],
+    "Relevant when: domain-adapting or LoRA-fine-tuning an embedder/model and you "
+    "must avoid forgetting general capability", tier="T1")
+add("pt2", "insight", 0.8,
+    "Embedding-space deduplication + prototype diversification (D4 / SemDeDup): "
+    "K-means over embeddings removes near-duplicate paraphrases that MinHash "
+    "misses, and prototype-based diversification spreads the candidate pool across "
+    "clusters (~20% pre-training efficiency gain). Directly applicable to recall: "
+    "diversifying the candidate pool stops near-duplicate noise from crowding out "
+    "the gold result. Adapted from pretrain-index (Tirumala et al., NeurIPS 2023).",
+    ["dedup", "diversification", "recall", "embeddings", "d4"],
+    "Relevant when: recall surfaces topical near-duplicates instead of the distinct "
+    "gold answer", tier="T1")
+add("pt3", "insight", 0.7,
+    "SoftDedup down-weights repetitive items by an n-gram 'commonness' score "
+    "instead of deleting them outright (>=26% fewer steps to baseline perplexity). "
+    "Same philosophy as archive-never-delete: demote redundancy, don't destroy it. "
+    "Adapted from pretrain-index (He et al., ACL 2024).",
+    ["dedup", "softdedup", "lifecycle", "downweight"],
+    "Relevant when: pruning redundant memories without irreversible deletion", tier="T1")
+add("pt4", "insight", 0.7,
+    "Muon optimizer: fast BF16 Newton-Schulz orthogonalization of the momentum "
+    "update for 2D hidden matrices (AdamW retained for 1D params and embeddings), "
+    "giving ~1.5-2x compute efficiency over AdamW. Note the caveat for embedder "
+    "work: Muon targets 2D hidden weights, so a fine-tune dominated by "
+    "embedding/projection layers sees limited benefit. Adapted from pretrain-index "
+    "(Jordan modded-nanogpt; Moonshot Moonlight).",
+    ["optimizer", "muon", "training", "efficiency"],
+    "Relevant when: choosing an optimizer for a training run with 2D hidden matrices",
+    tier="T1")
+add("pt5", "insight", 0.75,
+    "Domain-tuned embedder result (our own, single controlled A/B): fine-tuning a "
+    "Qwen3-Embedding model on (query, gold, hard-negative) triples with last-token "
+    "pooling and the retrieval query prompt lifted single-hop recall@10 from ~37 to "
+    "~71 on a held-out eval, with no regression on chain recall. One A/B run, not "
+    "yet replicated — hence T2, not T1.",
+    ["embedder", "lora", "recall", "hard-negatives", "last-token-pooling"],
+    "Relevant when: improving embedder precision for hybrid recall", tier="T2")
+add("pt6", "insight", 0.5,
+    "Untested conjecture: adding prototype-diversification (D4-style) on top of the "
+    "domain-tuned embedder might lift multi-hop recall further by de-clustering the "
+    "association candidate pool. This has NOT been measured yet — it is a hypothesis "
+    "to test, tagged T5 so recall treats it as tentative rather than established.",
+    ["hypothesis", "diversification", "multi-hop", "untested"],
+    "Relevant when: planning the next recall-precision experiment", tier="T5")
+add("pt7", "insight", 0.7,
+    "Closed-form scaling laws predict the optimal AdamW peak learning rate eta(N,D) "
+    "and global batch size B(D) as power laws from small-scale sweeps, validated "
+    "across 3,700+ models to within ~0.09% of exhaustive grid search — without a "
+    "full muP rewrite. Adapted from pretrain-index (Step Law, 2024).",
+    ["scaling-laws", "learning-rate", "batch-size", "training"],
+    "Relevant when: sizing learning rate and batch for a new training run", tier="T1")
+
 # ---------------------------------------------------------------------------
 # Typed synapses. edu_phase markers match the eval/learning tools:
 #   2 = causal-mining family, 3 = consolidation spine.
@@ -465,12 +531,14 @@ def main() -> int:
                 perspective: $perspective, context_tags: $tags,
                 timestamp: $ts, created_at: $ts, content_preview: $preview,
                 source: 'demo_seed', access_count: 0,
+                epistemic_tier: $tier,
                 community_id: $cid, token_cost: $tok,
                 embedding: $vec, neural_embedding: $vec,
                 neural_embedding_model: $model, neural_embedding_dimensions: $dim
             }})""",
             mid=e["id"], content=e["content"], mt=e["mt"], imp=e["imp"],
             foresight=e["foresight"], perspective=e["perspective"], tags=e["tags"],
+            tier=e.get("tier", ""),
             ts=ts, preview=preview, cid=COMMUNITY.get(e["id"], -1),
             tok=int(len(e["content"]) * 1.3), vec=vec, model=emb_model, dim=dim)
     print(f"created {len(E)} engrams")
