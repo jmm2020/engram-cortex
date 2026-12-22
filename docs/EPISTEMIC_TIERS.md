@@ -39,6 +39,20 @@ A T5 hypothesis becomes T2/T1 once measured (`update_memory`). The lifecycle can
 T5 hypotheses (untested AND unused) for review and protect T1/T2 verified findings from
 rate-based pruning (high evidence value even at low recall frequency).
 
+## Backfill (heuristic, tentative)
+`python -m engram_cortex.lifecycle backfill [--apply]` classifies untagged engrams by
+evidence tier using conservative strong markers (T1 "replicated across", T2 explicit
+"A/B"/"blind judge", T5 "untested/unproven") plus memory_type defaults. It **skips
+author-assigned tiers** and marks heuristic ones `edu_job='epistemic_tier_backfill'`.
+Dry-run by default. **Caveat:** keyword markers over-match (a memory *mentioning* "A/B"
+isn't necessarily a controlled result), so heuristic tiers are tentative metadata, not
+ground truth — spot-check before trusting them. Author-assigned tiers are authoritative.
+
+## Lifecycle protection
+The usage-rate lifecycle (`lifecycle.py`) **excludes verified findings from rate-pruning**:
+T1 (any) and author-assigned T2 (not heuristic backfill T2) are protected from graduation
+candidates, so a well-established result isn't archived just because it's rarely recalled.
+
 ## Measure before weighting
 Surfacing the tier is metadata; *weighting* recall by tier is a separate, measured choice.
 A/B whether tier-surfacing improves confidence calibration (treat T5 as tentative, T1 as

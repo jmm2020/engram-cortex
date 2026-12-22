@@ -40,6 +40,33 @@ def _driver():
     return GraphDatabase.driver(uri, auth=(user, pw))
 
 
+# --- Epistemic-tier backfill (conservative strong-marker heuristic) ---
+import re as _re
+_T5 = _re.compile(r"\b(untested|not yet tested|not been tested|unproven|only a hypothesis|purely a guess|no experiment run)\b", _re.I)
+_T1 = _re.compile(r"\b(reproduced across|replicated across|stable across|verified across|reproduced in \d+|replicated in \d+)\b", _re.I)
+_T2 = _re.compile(r"(\bA/B\b|blind[- ]judg|\bcontrolled ablation\b)", _re.I)
+_T3_TYPES = {"decision", "operational_lesson", "technical_solution", "solution"}
+
+
+def classify_tier(content, mtype):
+    """Heuristic evidence tier. TENTATIVE — keyword markers over-match; author-assigned
+    tiers (no edu_job='epistemic_tier_backfill') are authoritative."""
+    c = content or ""
+    if _T5.search(c):
+        return "T5"
+    if _T1.search(c):
+        return "T1"
+    if _T2.search(c):
+        return "T2"
+    if mtype in _T3_TYPES:
+        return "T3"
+    if mtype == "breakthrough":
+        return "T2"
+    if mtype == "milestone":
+        return "T3"
+    return "T4"
+
+
 class UsageLifecycle:
     def __init__(self, driver=None):
         self.driver = driver or _driver()
@@ -112,6 +139,9 @@ class UsageLifecycle:
         WITH m, ($sc - coalesce(m.created_at_search,0)) AS opp,
              coalesce(m.usage_heat,0) AS heat, coalesce(m.view_count,0) AS views
         WHERE opp >= $min AND heat=0 AND views=0
+          AND NOT (coalesce(m.epistemic_tier,'')='T1'
+                   OR (coalesce(m.epistemic_tier,'')='T2'
+                       AND coalesce(m.edu_job,'') <> 'epistemic_tier_backfill'))
         RETURN m.memory_id AS id, coalesce(m.content_preview, substring(m.content,0,80)) AS preview,
                opp AS opportunity, heat AS loads, views AS views, 'graduation' AS reason
         ORDER BY m.created_at ASC LIMIT $limit
@@ -137,16 +167,42 @@ class UsageLifecycle:
                 "capacity_candidates": capacity,
                 "note": "CANDIDATES ONLY — review before archiving; archive never delete."}
 
+    def backfill_tiers(self, apply: bool = False) -> dict:
+        """Classify untagged engrams by evidence tier (heuristic, marker-scoped).
+        Skips author-assigned tiers. Dry-run unless apply=True."""
+        counts, updates = {}, []
+        with self.driver.session() as s:
+            for r in s.run("MATCH (m:Memory) WHERE m.epistemic_tier IS NULL "
+                           "RETURN m.memory_id AS id, m.content AS c, m.memory_type AS t"):
+                if not r["id"]:
+                    continue
+                tier = classify_tier(r["c"], r["t"])
+                counts[tier] = counts.get(tier, 0) + 1
+                updates.append({"id": r["id"], "tier": tier})
+            if apply:
+                for i in range(0, len(updates), 1000):
+                    s.run("UNWIND $rows AS r MATCH (m:Memory {memory_id: r.id}) "
+                          "SET m.epistemic_tier = r.tier, m.edu_job = 'epistemic_tier_backfill'",
+                          rows=updates[i:i + 1000])
+        return {"distribution": dict(sorted(counts.items())), "total": len(updates),
+                "applied": apply, "marker": "epistemic_tier_backfill"}
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=["report"])
+    ap.add_argument("command", choices=["report", "backfill"])
     ap.add_argument("--min-opportunities", type=int, default=50)
     ap.add_argument("--cap", type=int, default=None)
+    ap.add_argument("--apply", action="store_true", help="backfill: write tiers (default dry-run)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     lc = UsageLifecycle()
     try:
+        if args.command == "backfill":
+            res = lc.backfill_tiers(apply=args.apply)
+            print(f"backfill distribution={res['distribution']} total={res['total']} "
+                  f"{'APPLIED' if res['applied'] else 'DRY RUN (use --apply)'}")
+            return
         report = lc.candidates(min_opportunities=args.min_opportunities, cap=args.cap)
         s = report["stats"]
         print(f"search_count={report['search_count']} total={s.get('total')} "
