@@ -37,6 +37,24 @@ an LLM call, so no contention with a resident chat slot.
 python -m engram_cortex.priming "what port is the embedder served on" --gate
 ```
 
+## Anchoring: coverage + answer-aware snippets
+Keyword anchoring alone misses relevant memories (a query can return *zero* prior art),
+and a blind head-of-content snippet can truncate the answer away. Two measured fixes
+(`embed_anchor=True`, `smart_snippet=True`):
+- **Embedding-augmented anchoring** adds vector-nearest memories to the keyword anchors,
+  catching semantic matches the keywords miss.
+- **Answer-aware snippets** extract windows around query keywords (numeric tokens like
+  ports/counts prioritized) instead of the first 420 chars, recovering buried facts.
+
+In a controlled A/B these lifted priming accuracy 0.2→0.45 and gold-coverage 0.2→0.4
+(items surfaced 1.3→3.7). They improve *coverage*; exact pinpoint lookup still belongs to
+the search channel.
+
+## Epistemic tiers
+Priming also surfaces each item's evidence tier in the `APPLY WHEN` cue
+(`[evidence: T5 UNTESTED hypothesis — treat as tentative]`) so the model calibrates
+confidence. See [EPISTEMIC_TIERS.md](EPISTEMIC_TIERS.md).
+
 ## Validated niche
 Priming is a **grounding / anti-confabulation** aid (anchors the model to real cortex
 facts), not an exact-fact delivery mechanism — short snippets truncate facts buried

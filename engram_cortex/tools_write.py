@@ -115,6 +115,11 @@ Returns: memory_id, success status, embedding confirmation""",
                     "description": "Context tags for the memory. Accepts array or JSON string (coerced).",
                     "default": [],
                 },
+                "epistemic_tier": {
+                    "type": "string",
+                    "enum": ["T1", "T2", "T3", "T4", "T5"],
+                    "description": "Evidence strength: T1 replicated measurement, T2 single controlled A/B, T3 unablated production adoption, T4 practitioner lore, T5 untested hypothesis. Optional.",
+                },
             },
             "required": ["content"],
         },
@@ -168,6 +173,11 @@ Returns: Updated memory fields, embedding regeneration status, Kafka event confi
                     "type": "string",
                     "description": "Set status: 'active', 'archived', 'consolidated'",
                     "enum": ["active", "archived", "consolidated"],
+                },
+                "epistemic_tier": {
+                    "type": "string",
+                    "enum": ["T1", "T2", "T3", "T4", "T5"],
+                    "description": "Update evidence strength (e.g. promote a T5 hypothesis to T2 once measured).",
                 },
                 "regenerate_embedding": {
                     "type": ["boolean", "string"],
@@ -228,6 +238,9 @@ async def _create_memory(ctx: WriteContext, arguments: dict, start_time: float) 
     foresight = ParamCoercer.to_string(arguments.get("foresight"), "")
     perspective = ParamCoercer.to_string(arguments.get("perspective"), "")
     context_tags = ParamCoercer.to_list(arguments.get("context_tags"), [])
+    epistemic_tier = ParamCoercer.to_string(arguments.get("epistemic_tier"), "").upper().strip()
+    if epistemic_tier not in ("T1", "T2", "T3", "T4", "T5"):
+        epistemic_tier = None
     # Extra node properties set at create time (e.g. session_id, seq, part,
     # speaker for verbatim conversation capture). Not part of the MCP tool
     # inputSchema; in-process callers pass them in the arguments dict. Keys
@@ -273,6 +286,7 @@ async def _create_memory(ctx: WriteContext, arguments: dict, start_time: float) 
             source: $source,
             q_value: $importance,
             access_count: 0,
+            epistemic_tier: $epistemic_tier,
             last_accessed: $timestamp,
             created_at: $timestamp,
             context_tags: $context_tags,
@@ -301,6 +315,7 @@ async def _create_memory(ctx: WriteContext, arguments: dict, start_time: float) 
         results = ctx.db.execute_query(
             query,
             memory_id=memory_id,
+            epistemic_tier=epistemic_tier,
             content=content,
             memory_type=memory_type,
             importance=importance,
@@ -329,6 +344,7 @@ async def _create_memory(ctx: WriteContext, arguments: dict, start_time: float) 
             source: $source,
             q_value: $importance,
             access_count: 0,
+            epistemic_tier: $epistemic_tier,
             last_accessed: $timestamp,
             created_at: $timestamp,
             context_tags: $context_tags,
@@ -352,6 +368,7 @@ async def _create_memory(ctx: WriteContext, arguments: dict, start_time: float) 
         results = ctx.db.execute_query(
             query,
             memory_id=memory_id,
+            epistemic_tier=epistemic_tier,
             content=content,
             memory_type=memory_type,
             importance=importance,
@@ -511,6 +528,14 @@ async def _update_memory(ctx: WriteContext, arguments: dict, start_time: float) 
         params["status"] = new_status
         updated_fields.append("status")
 
+    new_tier = arguments.get("epistemic_tier")
+    if new_tier is not None:
+        tier = ParamCoercer.to_string(new_tier, "").upper().strip()
+        if tier in ("T1", "T2", "T3", "T4", "T5"):
+            set_clauses.append("m.epistemic_tier = $epistemic_tier")
+            params["epistemic_tier"] = tier
+            updated_fields.append("epistemic_tier")
+
     # Always update modified timestamp
     set_clauses.append("m.updated_at = $updated_at")
     params["updated_at"] = datetime.utcnow().isoformat()
@@ -523,7 +548,7 @@ async def _update_memory(ctx: WriteContext, arguments: dict, start_time: float) 
                     "text": json.dumps(
                         {
                             "success": False,
-                            "error": "No fields to update. Provide at least one of: content, memory_type, importance, foresight, perspective, context_tags, status",
+                            "error": "No fields to update. Provide at least one of: content, memory_type, importance, foresight, perspective, context_tags, status, epistemic_tier",
                         }
                     ),
                 }

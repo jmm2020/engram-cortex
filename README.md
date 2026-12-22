@@ -237,6 +237,9 @@ pipeline validation).
   **state-conditioned**: surface each engram's `foresight` as an `APPLY WHEN` boundary
   to avoid the Skill Imitation Trap (lookalike tasks inheriting the wrong answer);
   optional soft boundary gate, no LLM call.
+- **[docs/EPISTEMIC_TIERS.md](docs/EPISTEMIC_TIERS.md)** — tag engrams by evidence strength
+  (T1 replicated measurement → T5 untested hypothesis) so recall distinguishes measurement
+  from lore; promotion path + tier-surfacing for confidence calibration.
 
 Also included:
 
@@ -297,6 +300,7 @@ docs/MEMORY_HYGIENE.md  capture/classify/prime discipline
 docs/MODEL_SERVING.md   multi-model serving + kwarg contracts
 docs/USAGE_LIFECYCLE.md opportunity-relative recall-rate pruning
 docs/BOUNDARY_PRIMING.md state-conditioned priming (APPLY WHEN)
+docs/EPISTEMIC_TIERS.md evidence-strength tiers (T1-T5)
 ```
 
 ## MCP server listing

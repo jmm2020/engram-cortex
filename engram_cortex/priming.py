@@ -66,14 +66,68 @@ def anchors(s, seed, k=6):
     return [r["id"] for r in s.run(q, kws=kw, k=k)]
 
 
-def associative_priming(query, k=5, threshold=0.35, gate=False):
-    """Return top-k task-relevant prior memories with their applicability boundary."""
+def _tier_label(tier):
+    return {"T1": "T1 replicated measurement", "T2": "T2 single controlled A/B",
+            "T3": "T3 production adoption (unablated)", "T4": "T4 practitioner lore",
+            "T5": "T5 UNTESTED hypothesis — treat as tentative"}.get(tier, "")
+
+
+def _answer_snippet(content, query, width=420):
+    """Extract windows around query-keyword matches (numeric tokens prioritized)
+    instead of blindly taking the head, which can truncate the answer away."""
+    import re as _re
+    if not content:
+        return ""
+    kws = [t for t in _re.split(r"[^a-z0-9_]+", query.lower()) if len(t) > 2]
+    nums = [t for t in kws if t.isdigit()]
+    spans, low = [], content.lower()
+    for kw in nums + [k for k in kws if not k.isdigit()]:
+        start = 0
+        while True:
+            i = low.find(kw, start)
+            if i < 0:
+                break
+            spans.append((max(0, i - width // 3), min(len(content), i + width // 2)))
+            start = i + len(kw)
+            if len(spans) >= 6:
+                break
+        if len(spans) >= 6:
+            break
+    if not spans:
+        return content[:width].strip()
+    spans.sort()
+    merged = []
+    for a, b in spans:
+        if merged and a <= merged[-1][1] + 20:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else:
+            merged.append((a, b))
+    return " … ".join(content[a:b].strip() for a, b in merged[:3])[:width + 120].strip()
+
+
+def associative_priming(query, k=5, threshold=0.35, gate=False,
+                        embed_anchor=False, smart_snippet=False):
+    """Return top-k task-relevant prior memories with their applicability boundary.
+
+    embed_anchor: add vector-nearest anchors (catches semantic matches keywords miss).
+    smart_snippet: answer-aware snippet extraction (recover buried facts).
+    """
     kept = []
     try:
         qemb = _embed(query)
         drv = _driver()
         with drv.session() as s:
             ids = anchors(s, query)
+            if embed_anchor:
+                try:
+                    nn = s.run(
+                        'CALL vector_search.search("memory_embedding_idx", 8, $emb) '
+                        'YIELD node RETURN node.memory_id AS id', emb=qemb).data()
+                    for r in nn:
+                        if r["id"] not in ids:
+                            ids.append(r["id"])
+                except Exception:
+                    pass
             rows, arows = [], []
             if ids:
                 rows = s.run(
@@ -83,14 +137,16 @@ def associative_priming(query, k=5, threshold=0.35, gate=False):
                     "RETURN b.memory_id AS id, "
                     "coalesce(nullif(b.title,''), substring(coalesce(b.content,''),0,110)) AS title, "
                     "b.memory_type AS type, b.embedding AS emb, type(r) AS edge, "
-                    "b.foresight AS foresight, substring(coalesce(b.content,''),0,420) AS snippet "
+                    "b.foresight AS foresight, b.epistemic_tier AS tier, "
+                    "substring(coalesce(b.content,''),0,2000) AS snippet "
                     "LIMIT 80", ids=ids, edges=EDGES).data()
                 arows = s.run(
                     "MATCH (a:Memory) WHERE a.memory_id IN $ids AND a.embedding IS NOT NULL "
                     "RETURN a.memory_id AS id, "
                     "coalesce(nullif(a.title,''), substring(coalesce(a.content,''),0,110)) AS title, "
                     "a.memory_type AS type, a.embedding AS emb, 'direct-match' AS edge, "
-                    "a.foresight AS foresight, substring(coalesce(a.content,''),0,420) AS snippet",
+                    "a.foresight AS foresight, a.epistemic_tier AS tier, "
+                    "substring(coalesce(a.content,''),0,2000) AS snippet",
                     ids=ids).data()
         drv.close()
         scored = []
@@ -112,10 +168,13 @@ def associative_priming(query, k=5, threshold=0.35, gate=False):
             if x["id"] in seen:
                 continue
             seen.add(x["id"])
+            raw = (x.get("snippet") or "").strip()
+            snip = _answer_snippet(raw, query) if smart_snippet else raw[:420].strip()
             kept.append({"id": x["id"], "title": x["title"], "type": x["type"],
                          "edge": x["edge"], "score": round(score, 3),
                          "foresight": (x.get("foresight") or "").strip(),
-                         "snippet": (x.get("snippet") or "").strip()})
+                         "tier": (x.get("tier") or "").strip(),
+                         "snippet": snip})
             if len(kept) >= k:
                 break
     except Exception as e:
@@ -132,7 +191,8 @@ def format_priming(items):
     for c in items:
         lines.append(f"- {c['title']} (via {c['edge']}, relevance {c['score']:.2f})")
         boundary = c.get("foresight") or "verify this applies to the current task before relying on it"
-        lines.append(f"  APPLY WHEN: {boundary}")
+        tiercue = f" [evidence: {_tier_label(c.get('tier'))}]" if c.get("tier") else ""
+        lines.append(f"  APPLY WHEN: {boundary}{tiercue}")
         if c.get("snippet"):
             lines.append(f"  > {c['snippet']}")
     return "\n".join(lines)
