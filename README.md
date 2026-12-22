@@ -185,6 +185,14 @@ pipeline validation).
   one canonical port with a generic client name; the per-model chat-template **kwarg
   contract matrix** (reasoning control differs by family and a swap changes the contract);
   context sizing; safe mode swaps; measure upgrades with a fixed quality battery.
+- **[docs/USAGE_LIFECYCLE.md](docs/USAGE_LIFECYCLE.md)** — prune unused memories by
+  **opportunity-relative recall rate** (loads / opportunities), not absolute age;
+  load-vs-view, probation → graduation → capacity contention; archive candidates for
+  review, never auto-delete (borrowed from AutoHarness's skill lifecycle).
+- **[docs/BOUNDARY_PRIMING.md](docs/BOUNDARY_PRIMING.md)** — make associative priming
+  **state-conditioned**: surface each engram's `foresight` as an `APPLY WHEN` boundary
+  to avoid the Skill Imitation Trap (lookalike tasks inheriting the wrong answer);
+  optional soft boundary gate, no LLM call.
 
 Also included:
 
@@ -194,6 +202,10 @@ Also included:
 - `engram_cortex/ledger.py` — graph-native to-do ledger (`add` / `list` /
   `close` / `seed`); closure is a status change + `SUPERSEDES` edge, never a
   delete.
+- `engram_cortex/lifecycle.py` — opportunity-relative usage-rate lifecycle
+  (`report`); archive candidates with evidence, review-gated.
+- `engram_cortex/priming.py` — boundary-aware associative priming (`--gate`);
+  task-targeted prior art with `APPLY WHEN` applicability boundaries.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 
@@ -239,6 +251,8 @@ docs/ARCHITECTURE.md    design document
 docs/EMBEDDER_FINE_TUNING.md  embedder LoRA recipe + serving pitfalls
 docs/MEMORY_HYGIENE.md  capture/classify/prime discipline
 docs/MODEL_SERVING.md   multi-model serving + kwarg contracts
+docs/USAGE_LIFECYCLE.md opportunity-relative recall-rate pruning
+docs/BOUNDARY_PRIMING.md state-conditioned priming (APPLY WHEN)
 ```
 
 ## License
