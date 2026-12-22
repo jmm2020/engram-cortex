@@ -157,6 +157,13 @@ Tools: `create_memory`, `update_memory`, `hybrid_search_memories`,
 
 ## Evaluate and learn
 
+Unit tests (pure logic, no live graph needed):
+
+```
+pip install -e ".[test]"
+python -m pytest tests/ -q
+```
+
 The eval/learning methodology ships in `engram_cortex/eval/`:
 
 ```bash
