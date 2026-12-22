@@ -21,6 +21,50 @@ off by default.
 
 ---
 
+## How it compares
+
+The agent-memory landscape splits into **procedural** skill learners (AutoHarness,
+Voyager), **episodic/semantic** memory layers (Mem0, Zep, A-MEM, MemoryBank),
+**retrieval** frameworks (HippoRAG), and full **agent frameworks** with memory
+(Letta/MemGPT). engram-cortex is an episodic/semantic **graph** memory whose
+distinctive bet is that *recall is association, not just similarity* — and that
+memory should be **grounded, bounded, and pruned by use**, not hoarded.
+
+| Capability | **engram-cortex** | Mem0 | Zep / Graphiti | Letta / MemGPT | A-MEM | AutoHarness |
+|---|:--:|:--:|:--:|:--:|:--:|:--:|
+| Memory kind | episodic + semantic | episodic | episodic (temporal) | episodic + core | episodic | **procedural** |
+| Graph-native, typed association edges | ✓ | ◐ (graph variant) | ✓ | ✗ | ◐ (links) | ✗ (files) |
+| Multi-hop causal traversal (`CAUSED_BY`/`RESOLVED_BY`) | ✓ | ✗ | ◐ | ✗ | ✗ | ✗ |
+| Hybrid recall (BM25 + vector + association channel) | ✓ | ◐ | ◐ | ◐ | ◐ | ✗ (index) |
+| **Associative priming** (task-targeted prior-art grounding) | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| **Boundary-aware priming** (`APPLY WHEN`, anti Skill-Imitation-Trap) | ✓ | ✗ | ✗ | ✗ | ✗ | ◐ (boundary fields) |
+| **Usage-rate lifecycle** (opportunity-relative, review-gated prune) | ✓ | ✗ | ✗ | ◐ (sleep-time) | ✗ | ✓ |
+| Hebbian edge plasticity (use strengthens, idle decays) | ✓ | ✗ | ✗ | ✗ | ✗ | ◐ (usage rate) |
+| Bi-temporal validity / supersede precedence | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| Multi-agent shared memory over MCP | ✓ | ◐ | ◐ | ◐ | ✗ | ✗ (single agent) |
+| Graph-native to-do ledger (closure = status, never delete) | ✓ | ✗ | ✗ | ◐ | ✗ | ✗ |
+| Domain-tuned embedder recipe (LoRA + serving pitfalls) | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Self-hosted, MIT, local-first | ✓ | ◐ (SaaS-led) | ◐ (SaaS-led) | ✓ | ✓ (research) | ✓ |
+
+✓ core feature · ◐ partial / variant · ✗ not present. Comparison reflects each
+project's public design as of late 2026; corrections welcome via issue/PR.
+
+**Where engram-cortex is distinctive:** associative priming (inject task-relevant
+prior art to *ground* the model against confabulation), boundary-aware priming
+(surface each engram's `foresight` as an `APPLY WHEN` condition so lookalike tasks
+don't inherit the wrong answer), and an opportunity-relative usage lifecycle that
+prunes by *recall rate*, not age — all on a typed association graph with Hebbian
+plasticity, shared across agents over MCP.
+
+**Where it's complementary, not competing:** AutoHarness learns *procedural* skills
+(how-to); engram-cortex remembers *episodic + semantic* engrams (what happened, what's
+true). HippoRAG is a retrieval framework; Letta is a full agent framework. engram-cortex
+is the memory layer you can plug into any of them via MCP. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and
+[docs/MEMORY_HYGIENE.md](docs/MEMORY_HYGIENE.md) for the capture/classify/prime discipline.
+
+---
+
 ## Quickstart
 
 ### 0. Prerequisites
