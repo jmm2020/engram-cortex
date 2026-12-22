@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jmm2020/engram-cortex",
+  "title": "engram-cortex",
+  "description": "Graph-native agent memory: typed synapses, hybrid recall, associative priming, over MCP.",
+  "repository": {
+    "url": "https://github.com/jmm2020/engram-cortex",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "engram-cortex",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MEMGRAPH_URI",
+          "description": "Memgraph bolt URI (default bolt://localhost:7687)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "EMBEDDINGS_URL",
+          "description": "OpenAI-compatible embeddings endpoint (default http://localhost:8082/v1/embeddings)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

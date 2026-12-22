@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "engram-cortex"
 version = "0.1.0"
 description = "A synaptic memory cortex — graph-native engrams, typed synapses, hybrid recall, and Hebbian plasticity, served over MCP."
+mcpName = "io.github.jmm2020/engram-cortex"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "John / engram-cortex contributors" }]
