@@ -14,7 +14,7 @@ def test_schemas_wellformed():
     for t in TOOLS:
         assert t.name and isinstance(t.name, str)
         assert t.description and isinstance(t.description, str)
-        schema = t.input_schema
+        schema = t.model_dump()["inputSchema"]
         assert schema.get("type") == "object", t.name
         assert "properties" in schema, t.name
         assert isinstance(schema.get("required", []), list), t.name
@@ -22,13 +22,13 @@ def test_schemas_wellformed():
 
 def test_create_memory_has_tier_enum():
     t = next(t for t in TOOLS if t.name == "create_memory")
-    tier = t.input_schema["properties"]["epistemic_tier"]
+    tier = t.model_dump()["inputSchema"]["properties"]["epistemic_tier"]
     assert tier["enum"] == ["T1", "T2", "T3", "T4", "T5"]
 
 
 def test_update_memory_has_tier_enum():
     t = next(t for t in TOOLS if t.name == "update_memory")
-    tier = t.input_schema["properties"]["epistemic_tier"]
+    tier = t.model_dump()["inputSchema"]["properties"]["epistemic_tier"]
     assert tier["enum"] == ["T1", "T2", "T3", "T4", "T5"]
 
 
