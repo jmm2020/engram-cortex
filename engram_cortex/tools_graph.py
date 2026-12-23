@@ -187,22 +187,40 @@ Returns: Memories connected through the specified neural pathway.""",
     ),
     types.Tool(
         name="get_memory_graph_context",
-        description="""Get rich graph context for a memory: neighbors, community, influence, pathways.
+        description="""Return one memory's full position in the knowledge graph in a single call.
 
-Provides a comprehensive view of a memory's position in the knowledge graph including:
-- Direct neighbors via all relationship types
-- Community membership
-- PageRank influence score
-- Connected neural pathways
+Given a memory_id, this returns its immediate, all-facet neighborhood:
+- Direct neighbors across every relationship type (each with its memory_id,
+  memory_type, relationship type, direction, and edge weight/similarity),
+- Community membership (the cluster id from graph enrichment),
+- PageRank influence score for the node, and
+- Any connected neural pathways.
 
-Examples:
-- Full context: get_memory_graph_context(memory_id="memgraph_20260118_...")
+Use when: you already hold a specific memory and want its surrounding context,
+rather than running a keyword/vector search. For multi-hop paths beyond the
+immediate neighborhood, use graph_traverse_memories; to find the memory itself
+by query, use hybrid_search_memories.
 
-Returns: Complete graph context for the memory.""",
+memory_id format: "memgraph_<YYYYMMDD>_<HHMMSS>_<micros>", exactly as returned by
+create_memory or get_recent_memories_temporal.
+
+Returns (JSON text): {success, memory_id, neighbors:[...], community_id,
+pagerank, pathways:[...]}. If the id is unknown, returns success=true with empty
+collections (it does not error on a missing memory).""",
         inputSchema={
             "type": "object",
-            "properties": {"memory_id": {"type": "string", "description": "Memory ID to get context for"}},
+            "properties": {
+                "memory_id": {
+                    "type": "string",
+                    "description": (
+                        "Target memory id (format memgraph_<YYYYMMDD>_<HHMMSS>_<micros>), "
+                        "as returned by create_memory or get_recent_memories_temporal. "
+                        "Required — no fuzzy matching; pass the exact id."
+                    ),
+                }
+            },
             "required": ["memory_id"],
+            "additionalProperties": False,
         },
     ),
 ]

@@ -30,8 +30,23 @@ class SystemContext:
 TOOLS = [
     types.Tool(
         name="get_kafka_status",
-        description="Get Kafka integration status",
-        inputSchema={"type": "object", "properties": {}},
+        description="""Report the live Kafka event-fan-out state of this engram cortex.
+
+Purpose: introspection/diagnostic — confirms whether lifecycle events (from
+create_memory / update_memory / search) are being published, and to where. It
+never mutates memories and takes no arguments.
+
+Use when: debugging why consumers see no events, verifying external wiring before
+relying on Kafka-driven pipelines, or confirming the server's Memgraph/bootstrap
+endpoints.
+
+Returns (JSON text): {kafka_enabled: bool, producer_status:
+"connected"|"disconnected", memgraph_uri: str, bootstrap_servers: str,
+producer_metrics?: object (present only when connected)}. If kafka_enabled is
+false, event fan-out is off and producer_status will be "disconnected".
+If you need to search memories, use hybrid_search_memories instead — this tool
+only reports integration health, not memory contents.""",
+        inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
     ),
 ]
 
