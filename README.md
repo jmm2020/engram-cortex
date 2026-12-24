@@ -263,7 +263,22 @@ Also included:
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 
----
+### Answerability flywheel (self-supervised writes)
+
+Every `create_memory` quietly queues its engram (`ENGRAM_ANSWERABILITY=0`
+disables). Drain it on a schedule:
+
+```bash
+engram-answerability --drain --since-days 7 --top-k 10
+```
+
+Three legs per engram — auto-generated evidence-anchored question,
+prior-knowledge leak probe (no bank access; if an LLM can still recite the
+record, it was generic knowledge), and a recovery probe through your own
+engine (miss = unfindable). Verdicts (`good/generic/unfindable/error`)
+append to `~/.engram-cortex/answerability_cache.jsonl` — the same substrate
+a dedicated engram writer trains on, harvested as a byproduct of ordinary
+use. Details: docs/ANSWERABILITY.md.
 
 ## Configuration
 
@@ -294,6 +309,8 @@ engram_cortex/
   tools_{write,search,graph,system}.py
   events.py             optional Kafka producer + event schemas
   magma.py              MAGMA intent-aware multi-graph search (arXiv:2601.03236)
+  answerability.py      flywheel queue (fail-silent, enqueued by create_memory)
+  answerability_probe.py  leak/recovery probes + engram-answerability CLI
   search/               BM25 retriever, hybrid fusion, enhanced engine
   eval/                 harness, eval_v2, plasticity, edge_plasticity,
                         mine_causal, consolidate, consolidation_job

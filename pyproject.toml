@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "engram-cortex"
-version = "0.2.2"
+version = "0.3.0"
 description = "A synaptic memory cortex — graph-native engrams, typed synapses, hybrid recall, and Hebbian plasticity, served over MCP."
 readme = "README.md"
 license = { text = "MIT" }
@@ -42,6 +42,7 @@ testpaths = ["tests"]
 [project.scripts]
 engram-cortex = "engram_cortex.server:run"
 engram-query = "engram_cortex.cli:main"
+engram-answerability = "engram_cortex.answerability_probe:main"
 
 [tool.setuptools.packages.find]
 include = ["engram_cortex*"]

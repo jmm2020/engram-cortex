@@ -422,6 +422,15 @@ async def _create_memory(ctx: WriteContext, arguments: dict, start_time: float) 
         except Exception as e:
             print(f"⚠️ Kafka publish failed: {e}", file=sys.stderr)
 
+    # Answerability flywheel: queue the new engram for leak/recovery probing
+    # (drain with: engram-answerability --drain). Fail-silent telemetry —
+    # never allowed to affect the write itself. ENGRAM_ANSWERABILITY=0 disables.
+    try:
+        from .answerability import enqueue as _abq_enqueue
+        answerability_queued = _abq_enqueue(memory_id, memory_type=memory_type)
+    except Exception:
+        answerability_queued = False
+
     duration_ms = (time.time() - start_time) * 1000
     result_data = {
         "success": True,
@@ -433,6 +442,7 @@ async def _create_memory(ctx: WriteContext, arguments: dict, start_time: float) 
         "auto_linked": links_created,
         "foresight_set": bool(foresight),
         "perspective_set": bool(perspective),
+        "answerability_queued": answerability_queued,
         "token_cost": token_cost,
         "note": (
             "Memory created with auto-embedding, auto-linking to similar memories, and Kafka event publishing"
