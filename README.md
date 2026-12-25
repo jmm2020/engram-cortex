@@ -280,6 +280,10 @@ append to `~/.engram-cortex/answerability_cache.jsonl` — the same substrate
 a dedicated engram writer trains on, harvested as a byproduct of ordinary
 use. Details: docs/ANSWERABILITY.md.
 
+The full systems context — architecture, evaluation methodology, the
+recall curve, and the falsification record — is in
+[docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md) (v0.2 draft).
+
 ## Configuration
 
 All configuration is env-driven — see [.env.example](.env.example). Key vars:
