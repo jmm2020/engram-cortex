@@ -1,5 +1,10 @@
 # engram-cortex
 
+[![PyPI](https://img.shields.io/pypi/v/engram-cortex)](https://pypi.org/project/engram-cortex/)
+[![Glama](https://glama.ai/mcp/servers/jmm2020/engram-cortex/badge)](https://glama.ai/mcp/servers/jmm2020/engram-cortex)
+[![DOI](https://img.shields.io/badge/technical_report-10.5281%2Fzenodo.25634665-blue)](https://doi.org/10.5281/zenodo.25634665)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **A synaptic memory cortex — graph-native engrams, typed synapses, hybrid recall, and Hebbian plasticity, served over MCP.**
 
 engram-cortex is a memory system for AI agents built on a graph database
@@ -281,8 +286,10 @@ a dedicated engram writer trains on, harvested as a byproduct of ordinary
 use. Details: docs/ANSWERABILITY.md.
 
 The full systems context — architecture, evaluation methodology, the
-recall curve, and the falsification record — is in
-[docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md) (v0.2 draft).
+recall curve with its published retractions, and the falsification record —
+is the technical report: **doi:10.5281/zenodo.25634665** (public PDF +
+machine-readable census), mirrored in
+[docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md).
 
 ## Configuration
 
@@ -342,6 +349,21 @@ engram-cortex is listed on [Glama](https://glama.ai/mcp/servers/jmm2020/engram-c
 Browse the server's tools and check its quality score, or test it online with
 [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
 
+## Citation
+
+If the ideas or the evaluation methodology help your work:
+
+```bibtex
+@misc{maguire2026cortex,
+  author = {Maguire, John},
+  title  = {Beyond the Write Path: Lifecycle, Association, and Self-Verification
+            in a Production Personal Memory Domain},
+  year   = {2026},
+  doi    = {10.5281/zenodo.25634665},
+  note   = {Technical report with public PDF and machine-readable artifacts (Zenodo)}
+}
+```
+
 ## License
 
-MIT — see [LICENSE](LICENSE). Copyright 2026 John / engram-cortex contributors.
+MIT — see [LICENSE](LICENSE). Copyright 2026 John Maguire / engram-cortex contributors.
